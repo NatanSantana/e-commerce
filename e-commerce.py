@@ -1,9 +1,10 @@
 import csv
 
-produtos_dicionario = {} # Variável que contém uma tabela de produtos com preços
+produtos_dicionario = {}  # Variável que contém uma tabela de produtos com preços
 carrinho = {}  # nome do produto e valor
 conta = {}  # Recebe "cpf", e como valores, recebe "usuario" e "senha"
 contas_com_produtos = {}
+teste = {}
 
 
 class Tabela_Produtos:
@@ -23,36 +24,38 @@ class Tabela_Produtos:
         except StopIteration:
             print("Lista de produtos não encontrada")
 
-
     @classmethod
-    def Carrinho(cls, pedido, quantos, verificar_conta):  # Adiciona um produto ao carrinho
+    def Carrinho(
+        cls, pedido, quantos, verificar_conta
+    ):  # Adiciona um produto ao carrinho
+        teste["conta"] = []
+        teste["conta"].append("pedido")
         with open("produtos.csv", "r", encoding="utf-8") as produtos:
             leitor = csv.reader(produtos)
             next(leitor)
-            for id,nome,preco in leitor:
+            for id, nome, preco in leitor:
                 produtos_dicionario[nome] = preco
 
             valor = float(produtos_dicionario[pedido])
 
             valor_total = valor * quantos
 
-            carrinho[verificar_conta] = [pedido, valor_total,quantos]
-            
+            carrinho[pedido] = valor_total
 
     def mostrar_carrinho(self):
         produtos_existentes = []
         precos = []
+
         if len(carrinho) > 0:
             for _, i in carrinho.items():
-                print(f"{i[0]}:... R${i[1]} Unidades: {i[2]}")
+                print(f"{_}:... R${i} Unidades: {quantos}")
                 produtos_existentes.append(_)
-                precos.append(i[1])
+                precos.append(i)
         else:
             print("O carrinho está vázio")
-        
 
         if len(produtos_existentes) == 0:
-            return ("Você não tem produtos no carrinho")
+            return "Você não tem produtos no carrinho"
         else:
             print(f"Total: {sum(precos)}")
 
@@ -62,7 +65,6 @@ class Tabela_Produtos:
 class Pagamento:
     saldo = 100
     subtotal = []
-    
 
     def __init__(self):
         pass
@@ -71,17 +73,15 @@ class Pagamento:
     def total(cls):
         for _, i in carrinho.items():
             cls.subtotal.append(i)
-        
 
     @classmethod
     def pagar(cls):
         if cls.saldo >= sum(cls.subtotal):
             cls.saldo -= sum(cls.subtotal)
-            
-        
+
         else:
             print("Saldo Insuficiente")
-        
+
     @classmethod
     def adicionar_saldo(cls):
         print("O limite para depositar saldo é de: R$ 10")
@@ -115,7 +115,7 @@ class Conta:
 
     def se_tem_conta(self, cpf_digitado):
         cpfs = list(conta.keys())
-        
+
         if cpf_digitado in cpfs:
             return "Passou"
         else:
@@ -148,25 +148,16 @@ while True:
     [R] Remover Produto     [Ms] Mostrar Saldo Atual
     [Ca] Carrinho           [C] Criar Conta
     [Mp] Mostrar Produtos   [Rc] Remover Conta
-    [As] Adicionar Saldo    [Sc] Sair da Conta
-    [S] Sair                  
+    [As] Adicionar Saldo    [L] Logar Conta
+    [S] Sair                [Sc] Sair da Conta
+                     
 
     """
 
     opcao = input(menu)
 
     if opcao == "A":
-        if logado == False:
-            verificar_conta = input(
-                "Digite o CPF da sua conta para logar, e fazer suas compras: "
-            )
-            verifica_conta = Conta()
-            existe_conta = verifica_conta.se_tem_conta(verificar_conta)
-
-        if existe_conta == "Passou":
-            print("Bem Vindo ao Saint-Commerce, você pode fazer suas compras")
-            logado = True
-            
+        if logado == True:
             try:
                 pedido = input("Adicione Seu Produto: ")
                 quantos = float(input("Quantas unidades?: "))
@@ -180,81 +171,114 @@ while True:
 
             except ValueError:
                 print("Insira um número válido")
-
         else:
-            print("Essa conta não existe")
+            print("Entre em uma conta primeiro, para realizar ações no e-commerce.")
 
     if opcao == "R":
-        mostrar_carrinho = produtos.mostrar_carrinho()
-        
-        if mostrar_carrinho == "Você não tem produtos no carrinho":
-            print("Você não tem produtos no carrinho")
-            
-        else:
-            try:
-                qual = input("Qual produto você deseja remover?: ")
-                del carrinho[qual]
-                print(f"{qual} foi removido do carrinho")
+        if logado == True:
+            mostrar_carrinho = produtos.mostrar_carrinho()
 
-            except KeyError:
-                print("Você não tem esse produto no carrinho")
-
-    if opcao == "Ca":
-        produtos.mostrar_carrinho()
-
-    if opcao == "Mp":
-        Tabela_Produtos.Mostrar_Produtos()
-
-    if opcao == "As":
-        adicionar.adicionar_saldo()
-        print(Pagamento.mostrar_saldo())
-
-    if opcao == "P":
-
-        verificando_carrinho = produtos.mostrar_carrinho()
-        
-        if verificando_carrinho != "Você não tem produtos no carrinho":
-            print(Pagamento.mostrar_saldo())
-            verificar = input("Você deseja realizar o pagamento? (sim/não): ").lower()
-              
-
-        else:  
-            print("Adicione produtos antes, para poder efetuar um pagaemento")
-        try:
-            if verificar == "sim":
-                adicionar.total()
-                adicionar.pagar()
-                print(f"Seu saldo agora é de: R$ {adicionar.saldo:2.2f}")
-                adicionar.subtotal.clear()
-                carrinho.clear()
+            if mostrar_carrinho == "Você não tem produtos no carrinho":
+                print("Você não tem produtos no carrinho")
 
             else:
-                print("Ok, Continue adicionando produtos ao carrinho!")
-        
-        except NameError:
-            pass    
-            
+                try:
+                    qual = input("Qual produto você deseja remover?: ")
+                    del carrinho[qual]
+                    print(f"{qual} foi removido do carrinho")
+
+                except KeyError:
+                    print("Você não tem esse produto no carrinho")
+        else:
+            print("Entre em uma conta primeiro, para realizar ações no e-commerce.")
+
+    if opcao == "Ca":
+        if logado == True:
+            produtos.mostrar_carrinho()
+        else:
+            print("Entre em uma conta primeiro, para realizar ações no e-commerce.")
+
+    if opcao == "Mp":
+        if logado == True:
+            Tabela_Produtos.Mostrar_Produtos()
+        else:
+            print("Entre em uma conta primeiro, para realizar ações no e-commerce.")
+
+    if opcao == "As":
+        if logado == True:
+            adicionar.adicionar_saldo()
+            print(Pagamento.mostrar_saldo())
+        else:
+            print("Entre em uma conta primeiro, para realizar ações no e-commerce.")
+
+    if opcao == "P":
+        if logado == True:
+            verificando_carrinho = produtos.mostrar_carrinho()
+
+            if verificando_carrinho != "Você não tem produtos no carrinho":
+                print(Pagamento.mostrar_saldo())
+                verificar = input(
+                    "Você deseja realizar o pagamento? (sim/não): "
+                ).lower()
+
+            else:
+                print("Adicione produtos antes, para poder efetuar um pagaemento")
+            try:
+                if verificar == "sim":
+                    adicionar.total()
+                    adicionar.pagar()
+                    print(f"Seu saldo agora é de: R$ {adicionar.saldo:2.2f}")
+                    adicionar.subtotal.clear()
+                    carrinho.clear()
+
+                else:
+                    print("Ok, Continue adicionando produtos ao carrinho!")
+
+            except NameError:
+                pass
+        else:
+            print("Entre em uma conta primeiro, para realizar ações no e-commerce.")
 
     if opcao == "Ms":
-        print(Pagamento.mostrar_saldo())
+        if logado == True:
+            print(Pagamento.mostrar_saldo())
+        else:
+            print("Entre em uma conta primeiro, para realizar ações no e-commerce.")
 
     if opcao == "C":
         criar_conta = Conta()
         criar_conta.criar()
 
     if opcao == "Rc":
-        try:
-            criar_conta.remover_conta()
-        except NameError:
-            print("Não há contas listadas")
-    
+        if logado == True:
+            try:
+                criar_conta.remover_conta()
+            except NameError:
+                print("Não há contas listadas")
+        else:
+            print("Entre em uma conta primeiro, para realizar ações no e-commerce.")
+
+    if opcao == "L":
+        if logado == False:
+            verificar_conta = input(
+                "Digite o CPF da sua conta para logar, e fazer suas compras: "
+            )
+            verifica_conta = Conta()
+            existe_conta = verifica_conta.se_tem_conta(verificar_conta)
+
+        if existe_conta == "Passou":
+            print("Bem Vindo ao Saint-Commerce, você pode fazer suas compras")
+            logado = True
+        else:
+            print("Essa conta não existe")
+
     if opcao == "Sc":
         if logado == True:
             logado = False
             print("Você saiu da sua conta")
+            carrinho.clear()
         else:
             print("Você não está logado em nenhuma conta.")
-            
 
     if opcao == "S":
         break
